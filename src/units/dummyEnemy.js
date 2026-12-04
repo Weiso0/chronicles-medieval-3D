@@ -100,5 +100,5 @@ export function createDummyEnemy(scene, assets) {
     state.position.y = getTerrainHeight(state.position.x, state.position.z);
   }
 
-  return state;
+  return Object.assign(state, { update });
 }
