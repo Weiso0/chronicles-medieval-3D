@@ -6,11 +6,18 @@ export function createHUD() {
   const trisEl = document.getElementById('hud-tris');
   const actionEl = document.getElementById('hud-action');
 
+  const hpText = document.getElementById('hud-hp-text');
+  const hpBar = document.getElementById('hud-hp-bar');
+  const stamText = document.getElementById('hud-stam-text');
+  const stamBar = document.getElementById('hud-stam-bar');
+  const enemyText = document.getElementById('hud-enemy-text');
+  const enemyBar = document.getElementById('hud-enemy-bar');
+
   let frames = 0;
   let lastTime = performance.now();
   let currentFps = 60;
 
-  function update(renderer, activeAction) {
+  function update(renderer, activeAction, player, enemy) {
     frames++;
     const now = performance.now();
     if (now - lastTime >= 500) {
@@ -32,6 +39,22 @@ export function createHUD() {
 
     if (actionEl) {
       actionEl.textContent = activeAction || 'Listo';
+    }
+
+    if (player && hpText && hpBar) {
+      const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
+      hpText.textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
+      hpBar.style.width = `${hpPct}%`;
+
+      const stamPct = Math.max(0, Math.min(100, (player.stamina / player.maxStamina) * 100));
+      stamText.textContent = `${Math.round(player.stamina)}`;
+      stamBar.style.width = `${stamPct}%`;
+    }
+
+    if (enemy && enemyText && enemyBar) {
+      const enemyPct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100));
+      enemyText.textContent = enemy.hp > 0 ? `${Math.ceil(enemy.hp)}/${enemy.maxHp}` : 'Derrotado';
+      enemyBar.style.width = `${enemyPct}%`;
     }
   }
 
