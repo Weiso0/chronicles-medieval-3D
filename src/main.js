@@ -5,28 +5,26 @@ import { createAssetManager } from './core/assets.js';
 import { createTouchControls } from './controls/touch.js';
 import { createKeyboardControls } from './controls/keyboard.js';
 import { createHUD } from './ui/hud.js';
+import { WORLD_CONFIG } from './config/world.config.js';
+import { createTerrain, getTerrainHeight } from './world/terrain.js';
+import { createEnvironment } from './world/environment.js';
+import { createCastle } from './world/castle.js';
 
 const canvas = document.getElementById('game-canvas');
 const { renderer, scene, handleResize } = createEngine(canvas);
 const assets = createAssetManager();
 
-// Suelo base de calibración
-const groundGeo = new THREE.PlaneGeometry(80, 80);
-const groundMat = assets.getSharedMaterial('ground-base', { color: 0x3b4d34, roughness: 0.9 });
-const ground = new THREE.Mesh(groundGeo, groundMat);
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-const grid = new THREE.GridHelper(80, 40, 0x1e293b, 0x2d3a27);
-grid.position.y = 0.02;
-scene.add(grid);
+// Mundo 3D mínimo (Etapa 2)
+createTerrain(scene);
+createEnvironment(scene, assets);
+const castle = createCastle(scene, assets);
 
 // Marcador provisional del jugador (se reemplaza en Etapa 3)
 const markerGeo = new THREE.CapsuleGeometry(0.4, 1.0, 4, 8);
 const markerMat = assets.getSharedMaterial('player-marker', { color: 0xd97706, roughness: 0.4 });
 const playerMarker = new THREE.Mesh(markerGeo, markerMat);
-playerMarker.position.set(0, 0.9, 0);
+const { x: spawnX, z: spawnZ } = WORLD_CONFIG.playerSpawn;
+playerMarker.position.set(spawnX, getTerrainHeight(spawnX, spawnZ) + 0.9, spawnZ);
 playerMarker.castShadow = true;
 scene.add(playerMarker);
 
@@ -66,11 +64,18 @@ function animate(now) {
       .addScaledVector(right, mx)
       .normalize();
 
-    playerMarker.position.addScaledVector(moveDir, 6 * dt);
+    playerMarker.position.addScaledVector(moveDir, 7 * dt);
     playerMarker.rotation.y = Math.atan2(moveDir.x, moveDir.z);
   }
 
-  let activeAction = 'Explorando';
+  // Límites del mapa, colisión con castillo y ajuste al relieve
+  const halfLimit = WORLD_CONFIG.terrainSize * 0.47;
+  playerMarker.position.x = THREE.MathUtils.clamp(playerMarker.position.x, -halfLimit, halfLimit);
+  playerMarker.position.z = THREE.MathUtils.clamp(playerMarker.position.z, -halfLimit, halfLimit);
+  castle.resolveCollision(playerMarker.position, 0.5);
+  playerMarker.position.y = getTerrainHeight(playerMarker.position.x, playerMarker.position.z) + 0.9;
+
+  let activeAction = 'Explorando valle';
   if (touchInput.actions.attack || keyInput.actions.attack) activeAction = 'Acción: Atacar';
   else if (touchInput.actions.block || keyInput.actions.block) activeAction = 'Acción: Bloquear';
   else if (touchInput.actions.dodge || keyInput.actions.dodge) activeAction = 'Acción: Esquivar';
