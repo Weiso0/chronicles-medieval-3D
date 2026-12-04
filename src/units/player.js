@@ -142,5 +142,5 @@ export function createPlayer(scene, assets) {
     return 'En guardia';
   }
 
-  return state;
+  return Object.assign(state, { update });
 }
