@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chronicles: Medieval 3D — Etapa 1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nipplejs@0.10.2/dist/nipplejs.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; touch-action: none; user-select: none; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans">
+  <canvas id="game-canvas" class="block w-screen h-screen"></canvas>
+
+  <!-- Zona táctil derecha para rotar cámara -->
+  <div id="camera-touch-zone" class="fixed top-0 right-0 w-1/2 h-full z-10"></div>
+
+  <!-- HUD superior de rendimiento -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <div class="bg-slate-900/80 backdrop-blur-sm border border-slate-700/60 px-3 py-1.5 rounded-lg text-xs flex items-center gap-3">
+      <span class="font-semibold text-amber-400">Chronicles 3D · E1</span>
+      <span id="hud-fps" class="text-emerald-400 font-bold">60 FPS</span>
+      <span id="hud-calls" class="text-slate-200">Draw: 0/90</span>
+      <span id="hud-tris" class="text-slate-300">Tris: 0</span>
+    </div>
+    <div id="hud-action" class="bg-slate-900/80 border border-slate-700/60 px-3 py-1.5 rounded-lg text-xs text-slate-200">
+      Explorando
+    </div>
+  </header>
+
+  <!-- Joystick virtual izquierdo -->
+  <div id="joystick-zone" class="fixed bottom-0 left-0 w-44 h-44 z-20"></div>
+
+  <!-- Botones táctiles derechos -->
+  <div class="fixed bottom-5 right-5 z-20 flex flex-col items-end gap-3">
+    <button id="btn-dodge" class="w-14 h-14 rounded-full bg-slate-800/85 border border-slate-500 text-xs font-bold active:scale-95">
+      ESQ
+    </button>
+    <div class="flex gap-3">
+      <button id="btn-block" class="w-16 h-16 rounded-full bg-sky-900/85 border border-sky-400 text-xs font-bold active:scale-95">
+        ESC
+      </button>
+      <button id="btn-attack" class="w-16 h-16 rounded-full bg-amber-700/90 border border-amber-300 text-xs font-bold active:scale-95">
+        ATK
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
