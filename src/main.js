@@ -1,34 +1,29 @@
-import * as THREE from 'three';
 import { createEngine } from './core/engine.js';
 import { createCameraController } from './core/camera.js';
 import { createAssetManager } from './core/assets.js';
 import { createTouchControls } from './controls/touch.js';
 import { createKeyboardControls } from './controls/keyboard.js';
 import { createHUD } from './ui/hud.js';
-import { WORLD_CONFIG } from './config/world.config.js';
-import { createTerrain, getTerrainHeight } from './world/terrain.js';
+import { createTerrain } from './world/terrain.js';
 import { createEnvironment } from './world/environment.js';
 import { createCastle } from './world/castle.js';
+import { createPlayer } from './units/player.js';
+import { createDummyEnemy } from './units/dummyEnemy.js';
 
 const canvas = document.getElementById('game-canvas');
 const { renderer, scene, handleResize } = createEngine(canvas);
 const assets = createAssetManager();
 
-// Mundo 3D mínimo (Etapa 2)
+// Mundo 3D
 createTerrain(scene);
 createEnvironment(scene, assets);
 const castle = createCastle(scene, assets);
 
-// Marcador provisional del jugador (se reemplaza en Etapa 3)
-const markerGeo = new THREE.CapsuleGeometry(0.4, 1.0, 4, 8);
-const markerMat = assets.getSharedMaterial('player-marker', { color: 0xd97706, roughness: 0.4 });
-const playerMarker = new THREE.Mesh(markerGeo, markerMat);
-const { x: spawnX, z: spawnZ } = WORLD_CONFIG.playerSpawn;
-playerMarker.position.set(spawnX, getTerrainHeight(spawnX, spawnZ) + 0.9, spawnZ);
-playerMarker.castShadow = true;
-scene.add(playerMarker);
+// Personaje jugable y enemigo de prueba (Etapa 3)
+const player = createPlayer(scene, assets);
+const enemy = createDummyEnemy(scene, assets);
 
-const camCtrl = createCameraController(playerMarker);
+const camCtrl = createCameraController(player.mesh);
 const camZone = document.getElementById('camera-touch-zone');
 camZone.onCameraDrag = (dx, dy) => camCtrl.rotate(dx, dy);
 
@@ -53,36 +48,23 @@ function animate(now) {
   const dt = Math.min((now - lastFrame) / 1000, 0.05);
   lastFrame = now;
 
-  const mx = touchInput.moveX || keyInput.moveX;
-  const mz = touchInput.moveZ || keyInput.moveZ;
+  const moveInput = {
+    x: touchInput.moveX || keyInput.moveX,
+    z: touchInput.moveZ || keyInput.moveZ
+  };
 
-  if (mx !== 0 || mz !== 0) {
-    const forward = new THREE.Vector3(-Math.sin(camCtrl.state.yaw), 0, -Math.cos(camCtrl.state.yaw));
-    const right = new THREE.Vector3(Math.cos(camCtrl.state.yaw), 0, -Math.sin(camCtrl.state.yaw));
-    const moveDir = new THREE.Vector3()
-      .addScaledVector(forward, -mz)
-      .addScaledVector(right, mx)
-      .normalize();
+  const actions = {
+    attack: touchInput.actions.attack || keyInput.actions.attack,
+    block: touchInput.actions.block || keyInput.actions.block,
+    dodge: touchInput.actions.dodge || keyInput.actions.dodge
+  };
 
-    playerMarker.position.addScaledVector(moveDir, 7 * dt);
-    playerMarker.rotation.y = Math.atan2(moveDir.x, moveDir.z);
-  }
-
-  // Límites del mapa, colisión con castillo y ajuste al relieve
-  const halfLimit = WORLD_CONFIG.terrainSize * 0.47;
-  playerMarker.position.x = THREE.MathUtils.clamp(playerMarker.position.x, -halfLimit, halfLimit);
-  playerMarker.position.z = THREE.MathUtils.clamp(playerMarker.position.z, -halfLimit, halfLimit);
-  castle.resolveCollision(playerMarker.position, 0.5);
-  playerMarker.position.y = getTerrainHeight(playerMarker.position.x, playerMarker.position.z) + 0.9;
-
-  let activeAction = 'Explorando valle';
-  if (touchInput.actions.attack || keyInput.actions.attack) activeAction = 'Acción: Atacar';
-  else if (touchInput.actions.block || keyInput.actions.block) activeAction = 'Acción: Bloquear';
-  else if (touchInput.actions.dodge || keyInput.actions.dodge) activeAction = 'Acción: Esquivar';
+  const activeAction = player.update(dt, moveInput, actions, camCtrl.state.yaw, castle, enemy);
+  enemy.update(dt, player, castle);
 
   camCtrl.update();
   renderer.render(scene, camCtrl.camera);
-  hud.update(renderer, activeAction);
+  hud.update(renderer, activeAction, player, enemy);
 }
 
 requestAnimationFrame(animate);
