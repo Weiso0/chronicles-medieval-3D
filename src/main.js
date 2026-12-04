@@ -9,6 +9,8 @@ import { createEnvironment } from './world/environment.js';
 import { createCastle } from './world/castle.js';
 import { createPlayer } from './units/player.js';
 import { createDummyEnemy } from './units/dummyEnemy.js';
+import { createAllySquad } from './units/allySquad.js';
+import { SQUAD_ORDERS } from './config/squad.config.js';
 
 const canvas = document.getElementById('game-canvas');
 const { renderer, scene, handleResize } = createEngine(canvas);
@@ -19,9 +21,23 @@ createTerrain(scene);
 createEnvironment(scene, assets);
 const castle = createCastle(scene, assets);
 
-// Personaje jugable y enemigo de prueba (Etapa 3)
+// Jugador, enemigo y escuadrón aliado (Etapa 4)
 const player = createPlayer(scene, assets);
 const enemy = createDummyEnemy(scene, assets);
+const squad = createAllySquad(scene, assets);
+
+// Controles táctiles y teclado para reclutar y dar órdenes
+document.getElementById('btn-recruit')?.addEventListener('click', () => squad.recruit(player));
+document.getElementById('btn-order-follow')?.addEventListener('click', () => squad.setOrder(SQUAD_ORDERS.FOLLOW, player.position));
+document.getElementById('btn-order-hold')?.addEventListener('click', () => squad.setOrder(SQUAD_ORDERS.HOLD, player.position));
+document.getElementById('btn-order-charge')?.addEventListener('click', () => squad.setOrder(SQUAD_ORDERS.CHARGE, player.position));
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyR') squad.recruit(player);
+  else if (e.code === 'Digit1') squad.setOrder(SQUAD_ORDERS.FOLLOW, player.position);
+  else if (e.code === 'Digit2') squad.setOrder(SQUAD_ORDERS.HOLD, player.position);
+  else if (e.code === 'Digit3') squad.setOrder(SQUAD_ORDERS.CHARGE, player.position);
+});
 
 const camCtrl = createCameraController(player.mesh);
 const camZone = document.getElementById('camera-touch-zone');
@@ -43,6 +59,8 @@ const hud = createHUD();
 window.addEventListener('resize', () => handleResize(camCtrl.camera));
 
 let lastFrame = performance.now();
+let enemyWasAlive = true;
+
 function animate(now) {
   requestAnimationFrame(animate);
   const dt = Math.min((now - lastFrame) / 1000, 0.05);
@@ -61,10 +79,19 @@ function animate(now) {
 
   const activeAction = player.update(dt, moveInput, actions, camCtrl.state.yaw, castle, enemy);
   enemy.update(dt, player, castle);
+  squad.update(dt, player, enemy, castle);
+
+  // Recompensa de oro cuando el enemigo es derrotado
+  if (enemyWasAlive && enemy.hp <= 0) {
+    squad.rewardKill();
+    enemyWasAlive = false;
+  } else if (enemy.hp > 0) {
+    enemyWasAlive = true;
+  }
 
   camCtrl.update();
   renderer.render(scene, camCtrl.camera);
-  hud.update(renderer, activeAction, player, enemy);
+  hud.update(renderer, activeAction, player, enemy, squad.state);
 }
 
 requestAnimationFrame(animate);
