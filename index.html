@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Chronicles: Medieval 3D — Etapa 3</title>
+  <title>Chronicles: Medieval 3D — Etapa 4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/nipplejs@0.10.2/dist/nipplejs.min.js"></script>
   <script type="importmap">
@@ -24,22 +24,27 @@
   <!-- Zona táctil derecha para rotar cámara -->
   <div id="camera-touch-zone" class="fixed top-0 right-0 w-1/2 h-full z-10"></div>
 
-  <!-- HUD superior de rendimiento y combate -->
+  <!-- HUD superior de rendimiento, combate y escuadrón -->
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-col gap-2 pointer-events-none">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="bg-slate-900/80 backdrop-blur-sm border border-slate-700/60 px-3 py-1.5 rounded-lg text-xs flex items-center gap-3">
-        <span class="font-semibold text-amber-400">Chronicles 3D · E3</span>
+        <span class="font-semibold text-amber-400">Chronicles 3D · E4</span>
         <span id="hud-fps" class="text-emerald-400 font-bold">60 FPS</span>
         <span id="hud-calls" class="text-slate-200">Draw: 0/90</span>
         <span id="hud-tris" class="text-slate-300">Tris: 0</span>
       </div>
-      <div id="hud-action" class="bg-slate-900/80 border border-slate-700/60 px-3 py-1.5 rounded-lg text-xs text-slate-200">
-        En guardia
+      <div class="flex items-center gap-2">
+        <div class="bg-slate-900/85 border border-amber-600/60 px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-300">
+          Oro: <span id="hud-gold">120</span> | Tropas: <span id="hud-troops">0/6</span>
+        </div>
+        <div id="hud-action" class="bg-slate-900/80 border border-slate-700/60 px-3 py-1.5 rounded-lg text-xs text-slate-200">
+          En guardia
+        </div>
       </div>
     </div>
 
     <!-- Barras de Salud y Estamina -->
-    <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="bg-slate-900/80 border border-slate-700/60 p-2 rounded-lg w-48 space-y-1.5">
         <div>
           <div class="flex justify-between text-[10px] text-slate-300 mb-0.5">
@@ -56,6 +61,18 @@
           <div class="w-full h-1.5 bg-slate-800 rounded overflow-hidden">
             <div id="hud-stam-bar" class="h-full bg-amber-400 transition-all duration-75" style="width: 100%"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- Panel táctico interactivo de reclutamiento y órdenes -->
+      <div class="pointer-events-auto flex flex-col items-end gap-1.5">
+        <button id="btn-recruit" class="bg-emerald-700/90 hover:bg-emerald-600 border border-emerald-400/70 px-3 py-1.5 rounded-lg text-xs font-bold shadow active:scale-95">
+          + Reclutar (30 Oro)
+        </button>
+        <div class="flex gap-1 bg-slate-900/85 border border-slate-700/70 p-1 rounded-lg text-[11px] font-semibold">
+          <button id="btn-order-follow" class="px-2 py-1 rounded bg-amber-600 text-white">1. Seguir</button>
+          <button id="btn-order-hold" class="px-2 py-1 rounded text-slate-300 hover:bg-slate-800">2. Mantener</button>
+          <button id="btn-order-charge" class="px-2 py-1 rounded text-slate-300 hover:bg-slate-800">3. Cargar</button>
         </div>
       </div>
 
