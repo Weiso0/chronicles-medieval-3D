@@ -1,4 +1,5 @@
 import { MOBILE_BUDGET } from '../config/budget.config.js';
+import { SQUAD_CONFIG, SQUAD_ORDERS } from '../config/squad.config.js';
 
 export function createHUD() {
   const fpsEl = document.getElementById('hud-fps');
@@ -13,11 +14,32 @@ export function createHUD() {
   const enemyText = document.getElementById('hud-enemy-text');
   const enemyBar = document.getElementById('hud-enemy-bar');
 
+  const goldEl = document.getElementById('hud-gold');
+  const troopsEl = document.getElementById('hud-troops');
+  const btnFollow = document.getElementById('btn-order-follow');
+  const btnHold = document.getElementById('btn-order-hold');
+  const btnCharge = document.getElementById('btn-order-charge');
+
   let frames = 0;
   let lastTime = performance.now();
   let currentFps = 60;
 
-  function update(renderer, activeAction, player, enemy) {
+  function highlightOrder(order) {
+    const map = [
+      [btnFollow, SQUAD_ORDERS.FOLLOW],
+      [btnHold, SQUAD_ORDERS.HOLD],
+      [btnCharge, SQUAD_ORDERS.CHARGE]
+    ];
+    for (const [btn, key] of map) {
+      if (!btn) continue;
+      btn.className =
+        order === key
+          ? 'px-2 py-1 rounded bg-amber-600 text-white'
+          : 'px-2 py-1 rounded text-slate-300 hover:bg-slate-800';
+    }
+  }
+
+  function update(renderer, activeAction, player, enemy, squadState) {
     frames++;
     const now = performance.now();
     if (now - lastTime >= 500) {
@@ -55,6 +77,12 @@ export function createHUD() {
       const enemyPct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100));
       enemyText.textContent = enemy.hp > 0 ? `${Math.ceil(enemy.hp)}/${enemy.maxHp}` : 'Derrotado';
       enemyBar.style.width = `${enemyPct}%`;
+    }
+
+    if (squadState) {
+      if (goldEl) goldEl.textContent = `${squadState.gold}`;
+      if (troopsEl) troopsEl.textContent = `${squadState.troops.length}/${SQUAD_CONFIG.maxTroops}`;
+      highlightOrder(squadState.order);
     }
   }
 
